@@ -20,7 +20,7 @@ const top = id => [...(boards.get(id) ?? new Map())].sort((a, b) => b[1] - a[1])
 const rank = (id, n) => { const t = [...(boards.get(id) ?? new Map())].sort((a, b) => b[1] - a[1]); const i = t.findIndex(r => r[0] === n); return i < 0 ? null : i + 1 }
 const errs = []
 let me = {name: 'Altrudev', streak: 2, best: 2, played: 2, today: null}
-const types = {'.html': 'text/html', '.js': 'text/javascript', '.woff2': 'font/woff2', '.map': 'application/json'}
+const types = {'.html': 'text/html', '.js': 'text/javascript', '.woff2': 'font/woff2', '.map': 'application/json', '.mp3': 'audio/mpeg', '.json': 'application/json', '.jpg': 'image/jpeg'}
 
 const srv = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x')
@@ -65,6 +65,8 @@ ok(!(await pg.isDisabled('#goDaily')), 'game: daily button enabled')
 ok((await pg.textContent('#dWhen')).startsWith(`Daily cake #${today}`), 'game: daily header')
 await pg.screenshot({path: `${out}/game_menu.png`})
 await pg.click('#goDaily'); await sleep(600)
+await pg.waitForFunction(() => window.__lp.audio().piece === window.__lp.audio().want, null, {timeout: 8000}).catch(() => {})
+{ const a = await pg.evaluate(() => window.__lp.audio()); ok(a.ctx === 'running' && a.piece === 'pisang-ijo', `music: daily kue lapis plays pisang-ijo (${a.piece}, ${a.ctx})`) }
 const st = await pg.evaluate(() => window.__lp.state())
 ok(st.play === 'level' && st.lv.id === `d${today}`, `game: daily cake started (${st.name}, ${st.layers} layers)`)
 await pg.screenshot({path: `${out}/game_play.png`})
@@ -82,7 +84,12 @@ const msg2 = await pg.textContent('#eMsg')
 ok(/Practice run/.test(msg2) && submits.length === 2, `game: practice run message "${msg2}"`)
 await pg.click('#eMenu'); await sleep(300)
 ok((await pg.textContent('#goDaily')) === 'Practice this cake', 'game: menu shows practice after ranked run')
+await pg.waitForFunction(() => window.__lp.audio().piece === 'tenang', null, {timeout: 8000}).catch(() => {})
+ok((await pg.evaluate(() => window.__lp.audio().piece)) === 'tenang', 'music: menu crossfades to tenang')
 await pg.click('#goLevels'); await sleep(300); await pg.click('#grid button'); await sleep(500)
+await pg.evaluate(() => window.__lp.level('w2-1')); await pg.waitForFunction(() => window.__lp.audio().piece === 'legit', null, {timeout: 8000}).catch(() => {})
+ok((await pg.evaluate(() => window.__lp.audio().piece)) === 'legit', 'music: lapis legit plays legit')
+await pg.evaluate(() => window.__lp.level('w1-1')); await sleep(300)
 await pg.evaluate(() => window.__lp.playAll(9, 0)); await sleep(2200)
 ok(/Saved! You are #1/.test(await pg.textContent('#eMsg')), 'game: level result saved to its own board')
 await pg.click('#eMenu'); await sleep(200); await pg.click('#goBoard'); await sleep(500)

@@ -248,14 +248,17 @@ function sfx(n,o={}){if(!live())return null;const B=BUF[n];if(!B)return null;
   let out=g;if(o.pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=o.pan;g.connect(p);out=p}
   out.connect(o.mus?musBus:sfxBus);if(o.rev){const r=ac.createGain();r.gain.value=o.rev;out.connect(r);r.connect(revIn)}
   s.start(t,B.off);return s}
-/* pelog scale (cents) on the saron's own pitch; melodies use the bem pentatonic subset 1 2 3 5 6 */
-const PELOG=[0,120,270,540,670,785,950];
-const prate=n=>Math.pow(2,(PELOG[((n%7)+7)%7]+1200*Math.floor(n/7))/1200);
-const SEQ=[0,1,2,4,5,7,8,9,11,12];
-function chime(i,d=0,x){const n=SEQ[i%SEQ.length];sfx('saron',{rate:prate(n)*.5,gain:.34,delay:.04+d,rev:.4,pan:x==null?0:panOf(x)});sfx('bonang',{rate:523.25*prate(n+7)/659.25*.5,gain:.07,delay:.05+d,rev:.4})}
+/* every tuned sound follows the piece that is playing (public/music/manifest.json), so chimes are in its tuning */
+const DEF_SCALE=[261.63,280.2,305.9,383.6,410.7];/* pelog bem, used until the music manifest arrives */
+const scl=()=>MUS&&musCur&&MUS[musCur]?MUS[musCur].scale:DEF_SCALE;
+const tone=k=>{const s=scl(),n=s.length;return s[((k%n)+n)%n]*Math.pow(2,Math.floor(k/n))};
+/* chimes wait for the next quarter beat of the music, so they fall in time with it (at most a fifth of a second) */
+const grid=d=>{if(!musSrc||!MUS||!MUS[musCur])return d;const q=MUS[musCur].beat/4,t=ac.currentTime+d-musT0,ph=((t%q)+q)%q;return d+(ph<.015?0:q-ph)};
+const gongRate=()=>MUS&&MUS[musCur]?Math.max(.68,MUS[musCur].gong/66):1;
+function chime(i,d=0,x){const k=i%10,dd=grid(.04+d);sfx('saron',{rate:tone(k)/523.25,gain:.34,delay:dd,rev:.4,pan:x==null?0:panOf(x)});sfx('bonang',{rate:tone(k+5)/659.25,gain:.07,delay:dd+.01,rev:.4})}
 const sThud=()=>sfx('thud',{gain:.9,rev:.15});
-const sDone=()=>{sfx('gong',{gain:.55,rev:.25});[0,2,4,7,9].forEach((n,i)=>sfx('bonang',{rate:523.25*prate(n+7)/659.25*.5,gain:.16,delay:.08+i*.11,rev:.45,pan:(i-2)*.12}))};
-const sStar=i=>{sfx('bonang',{rate:523.25*prate(7+i*2)/659.25*.5,gain:.22,rev:.5});sfx('saron',{rate:prate(7+i*2)*.5,gain:.12,rev:.5})};
+const sDone=()=>{sfx('gong',{rate:gongRate(),gain:.55,rev:.25});[0,1,2,3,5].forEach((k,i)=>sfx('bonang',{rate:tone(k+5)/659.25,gain:.16,delay:.08+i*.11,rev:.45,pan:(i-2)*.12}))};
+const sStar=i=>{sfx('bonang',{rate:tone(5+i*2)/659.25,gain:.22,rev:.5});sfx('saron',{rate:tone(5+i*2)/523.25,gain:.12,rev:.5})};
 /* granular peel: slices of the material's peel texture, denser and louder as the finger moves faster */
 const gr={on:false,next:0,i:0,p:0,st:0};
 function granStart(){gr.on=true;gr.i=0;if(ac)gr.next=ac.currentTime+.01}
@@ -276,24 +279,29 @@ function steamSet(h){
   if(steam){const v=h>.03?h*.045:0;if(Math.abs(v-steam.v)>.002){steam.g.gain.setTargetAtTime(v,ac.currentTime,.3);steam.v=v}
     if(h<=.03&&v===0){const s=steam.s;setTimeout(()=>{try{s.stop()}catch(e){}},1200);steam=null}}
 }
-/* adaptive gamelan: saron melody always, bonang and kempul join as a level heats up, gong closes each phrase */
-const BAL=[[2,1,2,0,1,2,4,5,4,2,1,2,4,5,4,2],[5,7,5,4,2,4,5,4,2,1,2,0,1,2,1,0]];
-const MUSV=.5,mu={next:0,k:0,ph:0};
-function musicTick(){
-  if(!ac||!BUF.saron||ac.state!=='running')return;
-  const want=soundOn&&musicOn?MUSV*(peel.active?.5:1):0;if(want!==duck){musBus.gain.setTargetAtTime(want,ac.currentTime,.25);duck=want}
-  if(!want)return;
-  const inLv=play==='level'&&lv&&!lv.done&&!ovOpen(),bt=60/(inLv?76:62),now=ac.currentTime;
-  const prg=inLv&&cake?1-cake.layers.length/cake.total:0,lvl=inLv?1+(prg>.4?1:0):0;
-  if(mu.next<now)mu.next=now+.06;
-  while(mu.next<now+.3){const P=BAL[mu.ph],k=mu.k,t=mu.next-now;
-    sfx('saron',{mus:1,rate:prate(P[k])*.5,gain:.22,delay:t,rev:.35});
-    if(lvl>=1)sfx('bonang',{mus:1,rate:523.25*prate(P[(k+1)%16]+7)/659.25*.5,gain:.06,delay:t+bt/2,rev:.3,pan:.25});
-    if(lvl>=2&&(k===5||k===13))sfx('gong',{mus:1,rate:2.6,gain:.14,delay:t,rev:.3,pan:-.2});
-    if(k===15&&(mu.ph===1||!lvl))sfx('gong',{mus:1,gain:.3,delay:t,rev:.2});
-    mu.k=(k+1)%16;if(!mu.k)mu.ph=(mu.ph+1)%BAL.length;mu.next+=bt}
+/* gamelan collection: a piece per cake kind, a slow one for calm peel and menus (public/music, music-src/compose.py).
+   Each file is its loop plus a periodic pad, so looping between loopStart and loopEnd is seamless. */
+let MUS=null,musCur=null,musSrc=null,musG=null,musT0=0,musBusy=false;const MBUF={},MUSV=.55;
+fetch('music/manifest.json').then(r=>r.ok?r.json():null).then(j=>{MUS=j}).catch(()=>{});
+function pieceFor(){if(play==='level'&&lv&&lv.def){const d=lv.def;if(d.wi===1)return'legit';if(d.wi===2)return'surabaya';
+  return(d.daily?d.daily.day%2===1:d.li<4)?'pisang-ijo':'kukusan'}return'tenang'}
+function musLoad(id){if(!MBUF[id]){MBUF[id]=fetch('music/'+id+'.mp3').then(r=>{if(!r.ok)throw Error('music');return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no)));MBUF[id].catch(()=>{delete MBUF[id]})}return MBUF[id]}
+function musPlay(id){
+  if(musBusy)return;musBusy=true;
+  musLoad(id).then(buf=>{musBusy=false;if(pieceFor()!==id)return;/* moved on while it loaded; the next tick picks again */
+    const m=MUS[id],now=ac.currentTime,g=ac.createGain(),s=ac.createBufferSource();g.gain.value=0;g.connect(musBus);
+    s.buffer=buf;s.loop=true;s.loopStart=m.loopStart;s.loopEnd=m.loopEnd;s.connect(g);s.start(now+.05,m.loopStart);g.gain.setTargetAtTime(1,now+.05,.6);
+    if(musSrc){const os=musSrc,og=musG;og.gain.cancelScheduledValues(now);og.gain.setTargetAtTime(0,now,.5);setTimeout(()=>{try{os.stop()}catch(e){}og.disconnect()},3500)}
+    musSrc=s;musG=g;musCur=id;musT0=now+.05;for(const k in MBUF)if(k!==id&&k!=='tenang')delete MBUF[k]/* keep phone memory low */
+  }).catch(()=>{musBusy=false})
 }
-setInterval(musicTick,60);
+function musicTick(){
+  if(!ac||ac.state!=='running')return;
+  const want=soundOn&&musicOn?MUSV*(peel.active?.7:1):0;if(want!==duck){musBus.gain.setTargetAtTime(want,ac.currentTime,.25);duck=want}
+  if(!want||!MUS)return;
+  const id=pieceFor();if(id!==musCur&&MUS[id])musPlay(id);
+}
+setInterval(musicTick,120);
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else if(soundOn)ac.resume().catch(()=>{})});
 function buzz(ms){if(!hapOn)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 
@@ -873,7 +881,7 @@ window.__lp={
   hint(t){hint(t||'')},
   heat(v){if(cake.warm)cake.born=performance.now()+16000*Math.log(v||1)},
   prunes(){const g=geo();return livePrunes().map(pr=>{const q=prunePos(g,pr);return{x:q.x,y:q.y,r:q.r,pi:pr.pi}})},
-  audio(){return{ctx:ac?ac.state:null,decoded:Object.keys(BUF).sort(),total:Object.keys(SND).length,grains,music:duck}},
+  audio(){return{ctx:ac?ac.state:null,decoded:Object.keys(BUF).sort(),total:Object.keys(SND).length,grains,music:duck,piece:musCur,want:pieceFor(),manifest:!!MUS}},
   perf(){const s=perf.slice().sort((a,b)=>a-b);return{n:s.length,median:s[s.length>>1],p95:s[Math.floor(s.length*.95)]}},
   state(){return{play,layers:cake.layers.length,name:cake.name,mat:cake.mat,count,heat:+heat().toFixed(2),lv:lv&&{id:lv.id,score:lv.score,combo:lv.combo,tears:lv.tears,cleans:lv.cleans,done:lv.done},end:endInfo,prunes:livePrunes().length,pieces:cake.layers.length?cake.layers[cake.layers.length-1].pieces.map(p=>({a:+p.a.toFixed(3),b:+p.b.toFixed(3),d:p.d,s:p.sticky,done:p.done})):[]}},
   stats(id){return levelStats(levelDef(id))},

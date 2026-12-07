@@ -1,0 +1,102 @@
+{
+ "pisang-ijo": {
+  "title": "Lancaran Pisang Ijo",
+  "tuning": "slendro",
+  "pathet": "manyura",
+  "form": "lancaran",
+  "bpm": 72,
+  "beat": 0.833333,
+  "loopStart": 1.0,
+  "loopEnd": 54.333333,
+  "scale": [
+   300.0,
+   342.82,
+   394.48,
+   453.93,
+   520.82
+  ],
+  "gong": 48.0,
+  "use": "Kue lapis 1-4, daily kue lapis on odd days",
+  "bytes": 487517
+ },
+ "kukusan": {
+  "title": "Ketawang Kukusan",
+  "tuning": "slendro",
+  "pathet": "sanga",
+  "form": "ketawang",
+  "bpm": 62,
+  "beat": 0.967742,
+  "loopStart": 1.0,
+  "loopEnd": 62.935484,
+  "scale": [
+   300.0,
+   342.82,
+   394.48,
+   453.93,
+   520.82
+  ],
+  "gong": 50.0,
+  "use": "Kue lapis 5-8, daily kue lapis on even days",
+  "bytes": 624121
+ },
+ "legit": {
+  "title": "Ladrang Legit",
+  "tuning": "pelog",
+  "pathet": "nem",
+  "form": "ladrang",
+  "bpm": 58,
+  "beat": 1.034483,
+  "loopStart": 1.0,
+  "loopEnd": 67.206897,
+  "scale": [
+   290.0,
+   310.81,
+   338.95,
+   427.04,
+   456.37
+  ],
+  "gong": 46.0,
+  "use": "Lapis legit",
+  "bytes": 616694
+ },
+ "surabaya": {
+  "title": "Lancaran Surabaya Manis",
+  "tuning": "pelog",
+  "pathet": "barang",
+  "form": "lancaran",
+  "bpm": 76,
+  "beat": 0.789474,
+  "loopStart": 1.0,
+  "loopEnd": 51.526316,
+  "scale": [
+   310.81,
+   338.95,
+   427.04,
+   456.37,
+   502.01
+  ],
+  "gong": 46.0,
+  "use": "Lapis Surabaya",
+  "bytes": 507862
+ },
+ "tenang": {
+  "title": "Ketawang Tenang",
+  "tuning": "slendro",
+  "pathet": "manyura",
+  "form": "ketawang",
+  "bpm": 46,
+  "beat": 1.304348,
+  "loopStart": 1.0,
+  "loopEnd": 63.608696,
+  "scale": [
+   300.0,
+   342.82,
+   394.48,
+   453.93,
+   520.82
+  ],
+  "gong": 48.0,
+  "use": "Calm peel and menus",
+  "bytes": 453348
+ }
+}
