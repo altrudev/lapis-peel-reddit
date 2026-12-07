@@ -6,6 +6,7 @@ const fs = require('fs'), path = require('path'), http = require('http')
 const ROOT = path.resolve(__dirname, '..'), OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, {recursive: true})
 const exe = fs.readdirSync('/home/ubuntu/.cache/ms-playwright').filter(d => d.startsWith('chromium-')).sort().pop()
 const FPS = 30, stills = process.argv.includes('--stills')
+const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean) // e.g. --only=s7: re-render those scenes, keep events.json
 const DAILY = JSON.parse(fs.readFileSync(path.join(OUT, 'daily.json'), 'utf8')) // dailyDef(1..3), written by audio.py prep
 const me = {name: 'Altrudev', streak: 1, best: 1, played: 1, today: null}
 const init = d => ({daily: DAILY[d], today: 1, me, players: 0, top: []})
@@ -27,12 +28,15 @@ const CSS = `
 #cta{position:absolute;inset:0;opacity:0}
 #cta .t{position:absolute;left:0;right:0;top:40px;text-align:center;font-size:84px;font-weight:700;color:#12322a;letter-spacing:-1px;text-shadow:0 0 14px #e4f4f6,0 0 30px #e4f4f6}
 #cta .s{position:absolute;left:0;right:0;top:138px;text-align:center;font-size:30px;font-weight:600;color:#1f4a3d;text-shadow:0 0 10px #e4f4f6,0 0 22px #e4f4f6}
-#cta .u{position:absolute;left:50%;transform:translateX(-50%);bottom:70px;background:#12322a;color:#fff;font-size:36px;font-weight:700;padding:12px 34px;border-radius:999px;white-space:nowrap}
+#cta .links{position:absolute;left:0;right:0;bottom:62px;display:flex;justify-content:center;gap:22px}
+#cta .u{background:#12322a;color:#fff;border-radius:22px;padding:10px 28px 12px;text-align:center;white-space:nowrap;box-shadow:0 6px 18px rgba(40,20,5,.3)}
+#cta .u small{display:block;font-size:17px;font-weight:600;opacity:.8;letter-spacing:.02em}
+#cta .u b{display:block;font-size:32px;font-weight:700;line-height:1.1}
 #cta .m{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-size:18px;font-weight:600;color:#fff;text-shadow:0 1px 6px rgba(40,20,5,.7)}
 #brand{position:absolute;right:24px;bottom:18px;font-size:17px;font-weight:600;color:#fff;text-shadow:0 1px 6px rgba(40,20,5,.7)}
 #fade{position:absolute;inset:0;background:#8fd0ea;opacity:0}`
 const HTML = `<div id="pv"><div id="c1"></div><div id="c2"></div><div id="fg"></div>
-<div id="cta"><div class="t">Lapis Peel</div><div class="s">A new Balinese layer cake every day. Same cake for everyone.</div><div class="u">r/LapisPeel</div><div class="m">On Reddit · Made by ALTRU.dev</div></div>
+<div id="cta"><div class="t">Lapis Peel</div><div class="s">A new Balinese layer cake every day. Same cake for everyone.</div><div class="links"><div class="u"><small>Play on Reddit</small><b>r/LapisPeel</b></div><div class="u"><small>Play in your browser</small><b>altru.dev/games/lapis-peel</b></div></div><div class="m">Made by ALTRU.dev</div></div>
 <div id="brand">r/LapisPeel</div><div id="fade"></div></div>`
 
 const ease = x => (x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x))
@@ -59,7 +63,7 @@ const scenes = [
   {name: 's6', frames: 150, piece: 'pisang-ijo', setup: `__lpReady(INIT[1]);__lp.level('d1',undefined);__lp.playAll(9,0)`,
     peels: [], done: 0, starsAt: 33, stills: [120],
     ui: f => ({c1: 'One ranked run a day.', o1: cap(f, 40), c2: 'Climb the daily board and keep your streak.', o2: cap(f, 60), brand: 0})},
-  {name: 's7', frames: 165, piece: 'pisang-ijo', setup: `__lp.level('d1',undefined);__lp.hint('')`,
+  {name: 's7', frames: 165, piece: 'pisang-ijo', setup: `__lpReady(INIT[1]);__lp.level('d1',undefined);__lp.hint('')`,
     peels: [peel(30, 120, 'hold')], stills: [100],
     ui: f => ({cta: ramp(f, 4, 16), brand: 0, fade: ramp(f, 148, 165)})},
 ]
@@ -93,6 +97,7 @@ function serve() {
   const events = []; let t0 = 0
   for (let si = 0; si < scenes.length; si++) {
     const S = scenes[si]
+    if (only.length && !only.includes(S.name)) { t0 += S.frames / FPS; continue }
     events.push({t: t0, k: 'scene', name: S.name, piece: S.piece})
     await pg.evaluate(code => { eval(code) }, S.setup)
     await pg.evaluate(() => { for (let i = 0; i < 3; i++) __tick(1000 / 30) })
@@ -137,7 +142,7 @@ function serve() {
     console.log('scene', S.name, 'done', t0.toFixed(2))
   }
   events.push({t: t0, k: 'end'})
-  if (!stills) fs.writeFileSync(path.join(OUT, 'events.json'), JSON.stringify(events))
+  if (!stills && !only.length) fs.writeFileSync(path.join(OUT, 'events.json'), JSON.stringify(events))
   console.log('errors', JSON.stringify(errs.slice(0, 5)), 'events', events.length, 'dur', t0)
   await br.close(); srv.close()
 })()
