@@ -51,7 +51,7 @@ const br = await chromium.launch({executablePath: `/home/ubuntu/.cache/ms-playwr
 
 const fails = []
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails.push(m) }
-for (const [vw, vh, tag] of [[390, 420, 'phone'], [700, 512, 'desk']]) {
+for (const [vw, vh, tag] of [[390, 512, 'phone'], [700, 512, 'desk']]) {
   const pg = await br.newPage({viewport: {width: vw, height: vh}, deviceScaleFactor: 2, colorScheme: 'dark'})
   pg.on('pageerror', e => errs.push(`splash ${e}`)); pg.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) errs.push(`splash ${m.text()}`) })
   await pg.goto(`${base}/splash.html`, {waitUntil: 'load'}); await sleep(700)

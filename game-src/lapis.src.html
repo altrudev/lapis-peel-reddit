@@ -21,12 +21,12 @@
    PICTURE: the cake itself, large and centred; cards float over it for menus
    COLOUR and TYPE: banana-leaf green ground, cake colours lead, gold for stars; Fredoka rounded
    LAYOUT: thin top bar, cake in the middle, thumb-reach controls at the bottom */
-:root{color-scheme:light dark;--bg:light-dark(#d4eed8,#0f2b25);--ink:light-dark(#12322a,#e3f4e7);--soft:light-dark(#3d6b5c,#9cc9b0);--btn:light-dark(#ffffffb0,#ffffff14);--on:light-dark(#12322a,#e3f4e7);--onink:light-dark(#fff,#0f2b25);--card:light-dark(#fbfff9,#163a33);--line:light-dark(#12322a26,#e3f4e726);--veil:light-dark(#d4eed8d9,#0f2b25d9);--gold:#e3a21a}
+:root{color-scheme:light dark;--bg:light-dark(#d4eed8,#0f2b25);--sky:light-dark(#8fd0ea,#1d1a3f);--wood:light-dark(#7d4f2a,#2e1d10);--ink:light-dark(#12322a,#e3f4e7);--soft:light-dark(#3d6b5c,#9cc9b0);--btn:light-dark(#ffffffb0,#ffffff14);--on:light-dark(#12322a,#e3f4e7);--onink:light-dark(#fff,#0f2b25);--card:light-dark(#fbfff9,#163a33);--line:light-dark(#12322a26,#e3f4e726);--veil:light-dark(#d4eed8d9,#0f2b25d9);--gold:#e3a21a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Fredoka,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh;-webkit-user-select:none;user-select:none}
+body{margin:0;background:linear-gradient(var(--sky) 0,var(--sky) 30%,var(--wood) 70%,var(--wood));color:var(--ink);font:16px/1.4 Fredoka,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh;-webkit-user-select:none;user-select:none}
 .bar{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px max(4vw,16px) 0;flex-wrap:wrap}
 h1{margin:0;font-size:32px;font-weight:700;line-height:1.05}
 h1 .by{font-size:14px;font-weight:600;color:var(--soft);margin-left:8px;white-space:nowrap}
@@ -36,7 +36,7 @@ h1 .by{font-size:14px;font-weight:600;color:var(--soft);margin-left:8px;white-sp
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .stage canvas:active{cursor:grabbing}
 .stage canvas:focus{outline:none}.stage canvas:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
-.hint{position:absolute;left:12px;right:12px;top:6%;margin:0;text-align:center;color:var(--soft);font-size:17px;pointer-events:none;transition:opacity .6s}
+.hint{position:absolute;left:12px;right:12px;top:6%;margin:0;text-align:center;color:var(--ink);text-shadow:0 0 6px var(--sky),0 0 14px var(--sky);font-size:17px;pointer-events:none;transition:opacity .6s}
 .hint.gone{opacity:0}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 12px max(14px,env(safe-area-inset-bottom))}
 .seg{display:flex;background:var(--btn);border-radius:999px;padding:3px}
@@ -339,8 +339,71 @@ function weave(x){const S=20,t=document.createElement('canvas');t.width=t.height
     g.addColorStop(0,h?'#e6c88f':'#d6b173');g.addColorStop(.5,h?'#d9b97c':'#c9a263');g.addColorStop(1,h?'#bf9a5c':'#b18a4e');w.fillStyle=g;w.fillRect(X+.6,Y+.6,8.8,8.8);
     w.fillStyle='rgba(255,245,215,.35)';h?w.fillRect(X+.6,Y+1,8.8,.8):w.fillRect(X+1,Y+.6,.8,8.8)}
   return x.createPattern(t,'repeat')}
+/* Bali backdrop for Lapis Peel: sky, Mount Agung, rice terraces, palms, a pura meru, a teak table with frangipani.
+   Painted once per resize into the background canvas (bgRender), never per frame. Inserted into the game by patch_bali.py. */
+function baliScene(x,W,H,P,dark){
+  const R=rng(23),hz=H*.4,tt=Math.min(P.cy-P.ry*1.55,H*.64),S=Math.min(W,H*1.2);
+  /* sky */
+  let g=x.createLinearGradient(0,0,0,hz);
+  if(dark){g.addColorStop(0,'#1d1a3f');g.addColorStop(.55,'#5a3a6e');g.addColorStop(1,'#e48a5c')}else{g.addColorStop(0,'#8fd0ea');g.addColorStop(.6,'#cdeaf0');g.addColorStop(1,'#ffe3b3')}
+  x.fillStyle=g;x.fillRect(0,0,W,hz+2);
+  const sx=W*.74,sy=hz-H*.07;g=x.createRadialGradient(sx,sy,2,sx,sy,S*.42);
+  g.addColorStop(0,dark?'rgba(255,190,130,.9)':'rgba(255,250,215,.95)');g.addColorStop(.08,dark?'rgba(255,170,110,.55)':'rgba(255,240,190,.6)');g.addColorStop(1,'rgba(255,220,160,0)');x.fillStyle=g;x.fillRect(0,0,W,hz+2);
+  x.fillStyle=dark?'#ffcf9a':'#fff6d8';x.beginPath();x.arc(sx,sy,S*.032,0,7);x.fill();
+  /* clouds */
+  x.fillStyle=dark?'rgba(255,200,190,.16)':'rgba(255,255,255,.7)';
+  for(const [cx0,cy0,k] of [[.18,.1,1],[.55,.06,.8],[.9,.16,.7]]){const cxp=W*cx0,cyp=H*cy0,s=S*.06*k;for(let i=0;i<5;i++){x.beginPath();x.ellipse(cxp+(i-2)*s*.9,cyp+(i%2?-s*.25:0),s*(1-.12*Math.abs(i-2)),s*.42,0,0,7);x.fill()}}
+  /* mountains: Batur behind, Agung in front */
+  const mt=(l,pk,r,top,c1,c2)=>{g=x.createLinearGradient(0,hz-top,0,hz);g.addColorStop(0,c1);g.addColorStop(1,c2);x.fillStyle=g;x.beginPath();x.moveTo(l,hz+2);
+    x.quadraticCurveTo(pk-(pk-l)*.35,hz-top*.55,pk-S*.025,hz-top);x.lineTo(pk+S*.02,hz-top*1.01);x.quadraticCurveTo(pk+(r-pk)*.35,hz-top*.55,r,hz+2);x.closePath();x.fill()};
+  mt(W*.42,W*.66,W*1.02,H*.11,dark?'#4b3d6b':'#a9bfd6',dark?'#8a5e7a':'#d8e3e6');
+  mt(-W*.12,W*.27,W*.7,H*.2,dark?'#3a3060':'#7d9cbd',dark?'#7a5070':'#c9d8de');
+  g=x.createLinearGradient(0,hz-H*.06,0,hz+2);g.addColorStop(0,'rgba(255,240,220,0)');g.addColorStop(1,dark?'rgba(230,140,110,.45)':'rgba(255,245,225,.75)');x.fillStyle=g;x.fillRect(0,hz-H*.06,W,H*.06+2);
+  /* rice terraces from the horizon to the table */
+  const greens=dark?['#2f5a3a','#284f33','#36663f','#2a5436']:['#8ccf63','#6fbb53','#a4da72','#7ac55a'],N=7;
+  for(let i=0;i<N;i++){const t0=i/N,t1=(i+1)/N,ya=hz+(tt-hz)*t0*t0*.9+(tt-hz)*t0*.1,yb=hz+(tt-hz)*t1*t1*.9+(tt-hz)*t1*.1+2,amp=(yb-ya)*.35,f=(2.2+R()*1.6)/W*Math.PI,ph=R()*6;
+    const edge=(y,a)=>{for(let k=0;k<=24;k++){const px=k/24*W;x.lineTo(px,y+Math.sin(px*f+ph)*a)}};
+    x.beginPath();x.moveTo(0,ya);edge(ya,amp);x.lineTo(W,H*.99);x.lineTo(0,H*.99);x.closePath();x.fillStyle=greens[i%greens.length];x.fill();
+    x.strokeStyle=dark?'rgba(230,160,140,.35)':'rgba(255,255,240,.75)';x.lineWidth=Math.max(1,(yb-ya)*.08);x.beginPath();x.moveTo(0,ya);edge(ya,amp);x.stroke();
+    x.strokeStyle=dark?'rgba(0,0,0,.18)':'rgba(40,90,30,.18)';x.lineWidth=1;for(let k=0;k<Math.round(W/18);k++){const px=R()*W,py=ya+(yb-ya)*(.3+R()*.6)+Math.sin(px*f+ph)*amp;x.beginPath();x.moveTo(px,py);x.lineTo(px+2,py-3-(yb-ya)*.1);x.stroke()}}
+  /* pura meru: tiered shrine on the far terraces */
+  const meru=(mx,my,h)=>{const w=h*.55;x.fillStyle=dark?'#2a1f22':'#5b4636';x.fillRect(mx-w*.5,my-h*.16,w,h*.16);x.fillStyle=dark?'#3a2c2a':'#8a6a4e';x.fillRect(mx-w*.32,my-h*.3,w*.64,h*.15);
+    let y=my-h*.3;for(let i=0;i<5;i++){const rw=w*(.95-i*.15),th=h*.11;x.fillStyle=dark?'#140f12':'#2d2420';x.beginPath();x.moveTo(mx-rw/2,y);x.lineTo(mx-rw*.28,y-th);x.lineTo(mx+rw*.28,y-th);x.lineTo(mx+rw/2,y);x.closePath();x.fill();
+      x.fillStyle=dark?'#3a2c2a':'#8a6a4e';x.fillRect(mx-rw*.2,y-th-h*.035,rw*.4,h*.035);y-=th+h*.035}
+    x.fillStyle=dark?'#140f12':'#2d2420';x.beginPath();x.moveTo(mx-w*.06,y);x.lineTo(mx,y-h*.09);x.lineTo(mx+w*.06,y);x.fill()};
+  meru(W*.86,hz+(tt-hz)*.18,S*.2);
+  /* coconut palms at both edges */
+  const palm=(bx,by,tx,ty,s,flip)=>{x.lineCap='round';const n=14;for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,q=t=>[(1-t)*(1-t)*bx+2*(1-t)*t*(bx+(tx-bx)*.15)+t*t*tx,(1-t)*(1-t)*by+2*(1-t)*t*(by+(ty-by)*.6)+t*t*ty];
+      const[p1,q1]=q(a),[p2,q2]=q(b);x.strokeStyle=i%2?(dark?'#3b2a20':'#7a5a3c'):(dark?'#33241b':'#6b4e33');x.lineWidth=s*(.075-.035*a);x.beginPath();x.moveTo(p1,q1);x.lineTo(p2,q2);x.stroke()}
+    const fronds=[-2.95,-2.55,-2.15,-1.75,-1.4,-1.05,-.6,-.2,.15];
+    for(let i=0;i<fronds.length;i++){const ang=fronds[i]+(R()-.5)*.15,len=s*(.5+R()*.18),droop=len*(.25+.35*Math.abs(Math.cos(ang))),
+      ex=tx+Math.cos(ang)*len,ey=ty+Math.sin(ang)*len*.5+droop,mx2=tx+Math.cos(ang)*len*.55,my2=ty+Math.sin(ang)*len*.62-len*.08,
+      col=dark?(i%2?'#1d3a26':'#24462d'):(i%2?'#2f7a3c':'#3a8b42'),lit=dark?'#2f5a3a':'#5fae4a';
+      const pt=t=>[(1-t)*(1-t)*tx+2*(1-t)*t*mx2+t*t*ex,(1-t)*(1-t)*ty+2*(1-t)*t*my2+t*t*ey];
+      x.lineCap='round';
+      for(let k=1;k<=26;k++){const t=k/27,[px,py]=pt(t),[qx,qy]=pt(Math.min(1,t+.02)),dx=qx-px,dy=qy-py,dl=Math.hypot(dx,dy)||1,ux=dx/dl,uy=dy/dl,l=s*.15*Math.sin(Math.PI*(.15+t*.8))*(1-t*.35);
+        for(const side of[-1,1]){const nx=-uy*side,ny=ux*side,lx=px+ux*l*.55+nx*l*.55,ly=py+uy*l*.55+ny*l*.35+l*.55;
+          x.strokeStyle=side>0?col:lit;x.lineWidth=Math.max(1,s*.011*(1-t*.5));x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+ux*l*.35+nx*l*.4,py+uy*l*.35+ny*l*.4,lx,ly);x.stroke()}}
+      x.strokeStyle=dark?'#3b4a22':'#6f8a3a';x.lineWidth=s*.012;x.beginPath();x.moveTo(tx,ty);x.quadraticCurveTo(mx2,my2,ex,ey);x.stroke()}
+    x.fillStyle=dark?'#2c3a1c':'#6b7a2a';for(let i=0;i<3;i++){x.beginPath();x.arc(tx+(i-1)*s*.035,ty+s*.04,s*.025,0,7);x.fill()}x.lineCap='butt'};
+  palm(W*.02,tt+H*.02,W*.1,hz-H*.06,S*.55,false);palm(W*.99,tt+H*.02,W*.9,hz-H*.02,S*.48,true);
+  if(W>700)palm(W*.2,tt,W*.15,hz+H*.02,S*.32,false);
+  /* teak table */
+  g=x.createLinearGradient(0,tt,0,H);g.addColorStop(0,dark?'#5a3a22':'#b47a46');g.addColorStop(1,dark?'#2e1d10':'#7d4f2a');x.fillStyle=g;x.fillRect(0,tt,W,H-tt);
+  x.fillStyle=dark?'rgba(255,220,170,.12)':'rgba(255,235,200,.45)';x.fillRect(0,tt,W,2);
+  for(let k=1;k<6;k++){const y=tt+(H-tt)*(k/6)**1.15;x.fillStyle='rgba(40,20,5,.28)';x.fillRect(0,y,W,1.2)}
+  x.lineWidth=1;for(let k=0;k<70;k++){const y=tt+R()*(H-tt),l=W*(.1+R()*.3),x0=R()*W;x.strokeStyle=R()<.5?'rgba(60,30,8,.13)':'rgba(255,220,170,.08)';x.beginPath();x.moveTo(x0,y);x.quadraticCurveTo(x0+l/2,y+(R()-.5)*3,x0+l,y);x.stroke()}
+  /* frangipani on the table */
+  const flower=(fx,fy,r,rot)=>{x.save();x.translate(fx,fy);x.scale(1,.62);x.rotate(rot);x.shadowColor='rgba(40,20,5,.35)';x.shadowBlur=r*.4;x.shadowOffsetY=r*.15;
+    for(let i=0;i<5;i++){x.rotate(Math.PI*.4);const pg=x.createLinearGradient(0,0,r,0);pg.addColorStop(0,'#ffd23f');pg.addColorStop(.38,'#fff3c4');pg.addColorStop(1,'#fffdf6');x.fillStyle=pg;x.beginPath();x.ellipse(r*.5,r*.12,r*.52,r*.3,.35,0,7);x.fill()}
+    x.shadowColor='transparent';x.fillStyle='#f0a81c';x.beginPath();x.arc(0,0,r*.12,0,7);x.fill();x.restore()};
+  const fr=Math.max(9,S*.035);
+  flower(Math.max(fr*1.5,P.cx-P.rx*1.02),P.cy+P.ry*.85,fr,.3);flower(Math.max(fr*2.6,P.cx-P.rx*.86),P.cy+P.ry*1.25,fr*.8,1.4);
+  flower(Math.min(W-fr*1.5,P.cx+P.rx*1.0),P.cy+P.ry*1.05,fr*.9,2.2);flower(Math.min(W-fr*1.2,P.cx+P.rx*.7),tt+(P.cy-P.ry-tt)*.45,fr*.7,.9);
+}
 function bgRender(){
   bgc.width=Math.max(1,Math.round(W*dpr));bgc.height=Math.max(1,Math.round(H*dpr));const x=bx,P=plateGeo();x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  baliScene(x,W,H,P,dark);
   let g=x.createRadialGradient(P.cx,P.cy-P.ry*2.5,10,P.cx,P.cy,Math.max(W,H)*.75);g.addColorStop(0,dark?'rgba(255,236,190,.08)':'rgba(255,255,236,.5)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
   g=x.createRadialGradient(W/2,H*.55,Math.min(W,H)*.3,W/2,H*.55,Math.max(W,H)*.85);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,dark?'rgba(0,0,0,.38)':'rgba(10,50,30,.13)');x.fillStyle=g;x.fillRect(0,0,W,H);
   /* tray */

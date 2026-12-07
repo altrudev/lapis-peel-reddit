@@ -44,5 +44,8 @@
     "reddit": {
       "enable": true
     }
+  },
+  "dev": {
+    "subreddit": "lapis_peel_dev"
   }
 }
