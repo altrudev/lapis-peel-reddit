@@ -1,6 +1,6 @@
 import {once} from 'node:events'
 import type {IncomingMessage, ServerResponse} from 'node:http'
-import {context, reddit} from '@devvit/web/server'
+import {context, reddit, redis} from '@devvit/web/server'
 import type {
   PartialJsonValue,
   TriggerResponse,
@@ -29,6 +29,7 @@ import {
   dbUser,
   liveStreak,
 } from './db.ts'
+import {setupCommunity} from './setup.ts'
 
 type AnyRsp =
   | InitRsp
@@ -95,6 +96,20 @@ async function route(
       case Endpoint.OnMenuNewPost:
         rsp = await routeMenuNewPost()
         break
+      case Endpoint.OnMenuSetup: {
+        const r = await setupCommunity()
+        rsp = {
+          showToast: {
+            text: r.failed.length
+              ? `Could not set: ${r.failed.join(', ')}. Done: ${r.done.join(', ') || 'nothing new'}.`
+              : r.done.length
+                ? `Set up: ${r.done.join(', ')}.`
+                : 'Community is already set up.',
+            appearance: r.failed.length ? 'neutral' : 'success',
+          },
+        }
+        break
+      }
       case Endpoint.OnAppInstall:
       case Endpoint.OnDaily:
         await ensureDailyPost(dayNumber())
@@ -241,14 +256,21 @@ async function ensureDailyPost(
       /* post gone; make a new one */
     }
   }
+  const flairId = (await redis.get('flair:daily')) ?? undefined
   const post = await reddit.submitCustomPost({
     title: postTitle(day),
+    ...(flairId ? {flairId} : {}),
     postData: {day},
     textFallback: {
       text: `Lapis Peel daily cake #${day}. Open this post in the Reddit app or on reddit.com to play.`,
     },
   })
   await dbLinkPost(post.id, day)
+  try {
+    await post.sticky(2) // today's cake sits under the pinned guide
+  } catch (err) {
+    console.error(`sticky: ${err instanceof Error ? err.message : err}`)
+  }
   return {id: post.id, url: post.url, fresh: true}
 }
 

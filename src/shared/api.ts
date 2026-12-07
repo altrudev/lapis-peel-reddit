@@ -57,6 +57,7 @@ export const Endpoint = {
   OnAppInstall: 'internal/on/app/install',
   OnMenuNewPost: 'internal/on/menu/new-post',
   OnDaily: 'internal/scheduler/daily',
+  OnMenuSetup: 'internal/on/menu/setup',
 } as const
 
 export const EndpointMethod = {
@@ -66,4 +67,5 @@ export const EndpointMethod = {
   [Endpoint.OnAppInstall]: 'POST',
   [Endpoint.OnMenuNewPost]: 'POST',
   [Endpoint.OnDaily]: 'POST',
+  [Endpoint.OnMenuSetup]: 'POST',
 } as const satisfies {[endpoint: string]: 'GET' | 'POST'}
