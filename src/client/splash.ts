@@ -88,13 +88,14 @@ function draw(): void {
       g.lineCap = 'round'
       g.beginPath()
       g.moveTo(0, 0)
+      const curl = Math.max(th * 1.2, Math.min(th * 3.2, y - th - 6))
       g.bezierCurveTo(
         -len * 0.45,
         -th * 0.4,
-        -len * 0.75,
-        -th * 2.6,
-        -len * 0.42,
-        -th * 3.6,
+        -len * 0.8,
+        -curl * 0.72,
+        -len * 0.45,
+        -curl,
       )
       g.stroke()
       g.strokeStyle = 'rgba(255,255,255,.28)'
@@ -119,7 +120,8 @@ function draw(): void {
   lg.addColorStop(0.35, 'rgba(255,255,255,0)')
   lg.addColorStop(1, 'rgba(40,10,0,.12)')
   g.fillStyle = lg
-  g.fillRect(x0, base - n * th, w, n * th)
+  g.fillRect(x0, base - (n - 1) * th, w, (n - 1) * th)
+  g.fillRect(x0 + w * 0.42, base - n * th, w * 0.58, th)
 }
 
 function paint(): void {
