@@ -486,6 +486,9 @@ function drawRibbon(R){
   for(let j=R.bands.length-1;j>=0;j--){const b=R.bands[j],S=b.o.length-1;
     /* depth: the lifted strip keeps the cake's thickness (top surface along the outer edge, and its end face) */
     if(R.d){const Dx=R.d,Dy=-R.dy;
+      if(j===R.bands.length-1){cx.beginPath();b.i.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));for(let s=S;s>=0;s--)cx.lineTo(b.i[s][0]+Dx,b.i[s][1]+Dy);cx.closePath();
+        cx.fillStyle=pat(b.c,m);cx.fill();cx.fillStyle=m==='baked'?'rgba(60,25,5,.4)':'rgba(40,10,15,.28)';cx.fill();
+        if(R.jam&&b.li>0){cx.fillStyle=R.jam;cx.globalAlpha=.55;cx.fill();cx.globalAlpha=1}}
       if(j===0){cx.beginPath();b.o.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));for(let s=S;s>=0;s--)cx.lineTo(b.o[s][0]+Dx,b.o[s][1]+Dy);cx.closePath();
         cx.fillStyle=pat(b.c,m);cx.fill();cx.fillStyle=m==='baked'?'rgba(90,40,8,.25)':'rgba(255,255,255,.16)';cx.fill();
         cx.strokeStyle=sh(b.c,.8);cx.lineWidth=1;cx.beginPath();for(let s=0;s<=S;s++){const q=b.o[s];s?cx.lineTo(q[0]+Dx,q[1]+Dy):cx.moveTo(q[0]+Dx,q[1]+Dy)}cx.stroke()}
