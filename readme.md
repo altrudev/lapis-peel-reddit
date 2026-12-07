@@ -1,28 +1,39 @@
-## Devvit Bare Template
+# Lapis Peel for Reddit
 
-A practical [Devvit](https://developers.reddit.com/) app template with few dependencies. A little simpler at the expense of a little code.
+A daily layer-cake peeling game on Reddit, built with Devvit Web. Play it on [r/LapisPeel](https://www.reddit.com/r/LapisPeel).
 
-## Getting Started
+![Lapis Peel banner](brand/banner-desktop-1920x384.jpg)
 
-> Make sure you have Node 22 downloaded on your machine before running!
+Every day at 00:00 UTC a new Balinese layer cake comes out, and everyone peels the same one. Drag each piece of the
+top layer off, smooth and steady: pull too fast and it tears. Your first finished run goes on the day's leaderboard,
+and peeling on consecutive days builds a streak. Mondays are gentle, Sundays are the toughest.
 
-1. Run `npm create devvit@latest --template=bare`
-2. Go through the installation wizard. You will need to create a Reddit account and connect it to Reddit Developers.
+Ported from the original game on [ALTRU.dev](https://altru.dev/games/lapis-peel), which I made and own.
+
+## What's in it
+
+- **Daily cake**: same seeded cake for everyone (kue lapis, lapis legit or lapis Surabaya), first run ranks, streaks.
+- **Leaderboards** in Devvit Redis, keyed by Reddit username; the server checks every score against the cake's rules.
+- **24 levels** with their own boards, and **Calm peel** with no timer and no score.
+- **Feed card** with a picture rendered from the game itself, today's players and your streak.
+- **Daily posts** made by a scheduler at 00:01 UTC, pinned and flaired; a moderator action sets up rules, flairs and a guide.
+- Fully offline assets: font and sounds ship inside the app, no outside requests.
+
+## Layout
+
+- `game-src/lapis.src.html`: the game (vanilla JS, canvas, Web Audio). `tools/build_game.py` turns it into `public/game.html` + `public/lapis.js`.
+- `src/client/`: the feed card (`splash.ts`) and the bridge between the game and the server (`game.ts`).
+- `src/server/`: endpoints (`/api/init`, `/api/board`, `/api/submit`), daily posts, community setup.
+- `src/shared/levels.ts`: daily cake generator and score rules, shared by client and server.
+- `tools/render_previews.mjs`, `tools/render_brand.mjs`: feed pictures and subreddit art rendered from the real game.
 
 ## Commands
 
-- `npm run playtest [r/sub]`: watches changes, builds, uploads, and installs on Reddit. Accepts an optional subreddit.
-- `npm run build`: builds client and server, including esbuild metafiles.
-- `npm run clean`: removes build outputs.
-- `npm run test`: runs all tests.
-- `npm run format`: fixes lints and formatting.
-- `npm run lint`: checks lints and formatting.
-- `npm run publish`: cleans, builds, uploads, and files a new app review request.
+```sh
+npm install
+npm run test          # types, lint, unit tests, build
+node --experimental-strip-types tests/local_check.mjs   # headless play-through against a mock server
+npx devvit upload     # upload a new version (do not publish during the hackathon)
+```
 
-## Features
-
-- A plain Node.js server with front and backend typing.
-- Tests using the builtin Node.js test runner.
-- Promise misuse linter.
-- Formatter and bundler.
-- TypeScript project skeleton split by environment (frontend, backend, test, etc).
+© 2026 Valentyn Rukhaylo (ALTRU.dev). See LICENSE.
