@@ -884,6 +884,7 @@ window.__lp={
   audio(){return{ctx:ac?ac.state:null,decoded:Object.keys(BUF).sort(),total:Object.keys(SND).length,grains,music:duck,piece:musCur,want:pieceFor(),manifest:!!MUS}},
   perf(){const s=perf.slice().sort((a,b)=>a-b);return{n:s.length,median:s[s.length>>1],p95:s[Math.floor(s.length*.95)]}},
   state(){return{play,layers:cake.layers.length,name:cake.name,mat:cake.mat,count,heat:+heat().toFixed(2),lv:lv&&{id:lv.id,score:lv.score,combo:lv.combo,tears:lv.tears,cleans:lv.cleans,done:lv.done},end:endInfo,prunes:livePrunes().length,pieces:cake.layers.length?cake.layers[cake.layers.length-1].pieces.map(p=>({a:+p.a.toFixed(3),b:+p.b.toFixed(3),d:p.d,s:p.sticky,done:p.done})):[]}},
+  finger(){return (peel.hold||peel.active)?{x:peel.fx,y:peel.fy}:null},
   stats(id){return levelStats(levelDef(id))},
   levels(){return WORLDS.flatMap((w,wi)=>w.L.map((_,li)=>{const id=`w${wi+1}-${li+1}`,d=levelDef(id);return{id,n:d.n,m:d.m,x:d.x}}))}
 };

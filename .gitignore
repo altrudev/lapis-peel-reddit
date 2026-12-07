@@ -5,3 +5,4 @@ public/*.js.map
 public/game.html
 .env
 music-src/out/*.wav
+promo-src/out/
