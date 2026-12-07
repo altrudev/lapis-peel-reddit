@@ -21,7 +21,7 @@
    PICTURE: the cake itself, large and centred; cards float over it for menus
    COLOUR and TYPE: banana-leaf green ground, cake colours lead, gold for stars; Fredoka rounded
    LAYOUT: thin top bar, cake in the middle, thumb-reach controls at the bottom */
-:root{color-scheme:light dark;--bg:light-dark(#d4eed8,#0f2b25);--sky:light-dark(#8fd0ea,#1d1a3f);--wood:light-dark(#7d4f2a,#2e1d10);--ink:light-dark(#12322a,#e3f4e7);--soft:light-dark(#3d6b5c,#9cc9b0);--btn:light-dark(#ffffffb0,#ffffff14);--on:light-dark(#12322a,#e3f4e7);--onink:light-dark(#fff,#0f2b25);--card:light-dark(#fbfff9,#163a33);--line:light-dark(#12322a26,#e3f4e726);--veil:light-dark(#d4eed8d9,#0f2b25d9);--gold:#e3a21a}
+:root{color-scheme:light dark;--bg:light-dark(#d4eed8,#0f2b25);--sky:light-dark(#8fd0ea,#1d1a3f);--wood:light-dark(#7d4f2a,#2e1d10);--ink:light-dark(#12322a,#e3f4e7);--soft:light-dark(#3d6b5c,#9cc9b0);--btn:light-dark(#ffffffb0,#ffffff14);--on:light-dark(#12322a,#e3f4e7);--onink:light-dark(#fff,#0f2b25);--card:light-dark(#fbfff9,#163a33);--line:light-dark(#12322a26,#e3f4e726);--veil:light-dark(#f4fbf68c,#0f1d2aa6);--gold:#e3a21a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -46,7 +46,7 @@ button:disabled{cursor:default;opacity:.5}
 .seg button[aria-pressed=true],button.pri{background:var(--on);color:var(--onink)}
 button[aria-pressed=false].tg{opacity:.55}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.ov{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:12px;background:var(--veil);overflow:auto}
+.ov{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:12px;background:var(--veil);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);overflow:auto}
 .card{width:min(460px,100%);background:var(--card);border-radius:22px;padding:22px;box-shadow:0 12px 34px #0a2a2026;max-height:100%;overflow:auto}
 .card h2{margin:0 0 6px;font-size:30px;line-height:1.08;text-wrap:balance}
 .card p{margin:0 0 16px;color:var(--soft)}
